@@ -1,7 +1,17 @@
 export type IssueCategory = 'Pothole' | 'Streetlight' | 'Garbage' | 'Water Leak';
 export type Severity = 'Low' | 'Medium' | 'Critical';
-export type ReportStatus = 'Reported' | 'In Progress' | 'Resolved';
-export type Language = 'English' | 'Telugu' | 'Hindi';
+export type ReportStatus = 'Dispatched' | 'In Progress' | 'Completed';
+export type Language =
+  | 'English'
+  | 'Telugu'
+  | 'Hindi'
+  | 'Tamil'
+  | 'Kannada'
+  | 'Malayalam'
+  | 'Marathi'
+  | 'Bengali'
+  | 'Gujarati'
+  | 'Spanish';
 
 export interface AnalysisResult {
   category: IssueCategory;
@@ -10,6 +20,7 @@ export interface AnalysisResult {
   labels: string[];
   explanation: string;
   complaintLetter: string;
+  department: string;
   lowConfidenceWarning?: boolean;
 }
 
@@ -22,8 +33,11 @@ export interface CivicReport {
   lat?: number;
   lng?: number;
   description: string;
+  complaintLetter: string;
+  department: string;
+  language: Language;
+  reportedBy: string;
   upvotes: number;
   createdAt: string;
   imageUrl?: string;
-  sourceLabel: 'AI-Assisted' | 'Community-Supported' | 'Resolved by Admin';
 }
