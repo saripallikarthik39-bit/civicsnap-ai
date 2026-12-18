@@ -68,7 +68,7 @@ export const IssueUploader: React.FC<Props> = ({
       {/* Dropzone */}
       <div
         onClick={() => fileRef.current?.click()}
-        className="border-2 border-dashed border-slate-300 rounded-xl p-6 text-center cursor-pointer hover:border-indigo-500 hover:bg-indigo-50/40 transition"
+        className="border-2 border-dashed border-slate-300 rounded-xl p-6 text-center cursor-pointer hover:border-indigo-500 hover:bg-indigo-50/40 transition bg-slate-50/50"
       >
         <input
           ref={fileRef}
@@ -97,13 +97,13 @@ export const IssueUploader: React.FC<Props> = ({
       {/* Category Hint + Language */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-medium text-slate-600 mb-1">
+          <label className="block text-xs font-medium text-slate-700 mb-1">
             Issue Category (Optional Hint)
           </label>
           <select
             value={categoryHint}
             onChange={(e) => onCategoryHintChange(e.target.value as IssueCategory)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             {CATEGORIES.map((c) => (
               <option key={c} value={c}>
@@ -114,13 +114,13 @@ export const IssueUploader: React.FC<Props> = ({
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-slate-600 mb-1">
+          <label className="block text-xs font-medium text-slate-700 mb-1">
             Complaint Letter Language
           </label>
           <select
             value={language}
             onChange={(e) => onLanguageChange(e.target.value as Language)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             {LANGUAGES.map((l) => (
               <option key={l} value={l}>
@@ -133,7 +133,7 @@ export const IssueUploader: React.FC<Props> = ({
 
       {/* Location */}
       <div>
-        <label className="block text-xs font-medium text-slate-600 mb-1">
+        <label className="block text-xs font-medium text-slate-700 mb-1">
           Location / Street Name
         </label>
         <div className="flex gap-2">
@@ -142,14 +142,14 @@ export const IssueUploader: React.FC<Props> = ({
             value={location}
             onChange={(e) => onLocationChange(e.target.value)}
             placeholder="e.g., MG Road, near Benz Circle"
-            className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
           <button
             type="button"
             onClick={onUseGPS}
-            className="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium flex items-center gap-1 cursor-pointer"
+            className="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium flex items-center gap-1 cursor-pointer border border-slate-200"
           >
-            <MapPin className="w-4 h-4" />
+            <MapPin className="w-4 h-4 text-indigo-600" />
             GPS
           </button>
         </div>
@@ -157,7 +157,7 @@ export const IssueUploader: React.FC<Props> = ({
 
       {/* Description */}
       <div>
-        <label className="block text-xs font-medium text-slate-600 mb-1">
+        <label className="block text-xs font-medium text-slate-700 mb-1">
           Short Description (Optional)
         </label>
         <textarea
@@ -165,7 +165,7 @@ export const IssueUploader: React.FC<Props> = ({
           value={description}
           onChange={(e) => onDescriptionChange(e.target.value)}
           placeholder="Add any helpful detail (e.g., deep pothole near school gate)..."
-          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
         />
       </div>
 
@@ -173,7 +173,7 @@ export const IssueUploader: React.FC<Props> = ({
         type="button"
         onClick={onAnalyze}
         disabled={loading || !imagePreview}
-        className="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white font-medium text-sm flex items-center justify-center gap-2 transition cursor-pointer"
+        className="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white font-medium text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-sm"
       >
         <Sparkles className="w-4 h-4" />
         {loading ? 'Analyzing with AI...' : 'Analyze Issue & Draft Complaint'}
