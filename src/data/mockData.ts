@@ -11,6 +11,7 @@ export const DEPARTMENT_MAP: Record<IssueCategory, string> = {
   Streetlight: 'Municipal Electrical & Streetlight Office',
   Garbage: 'Sanitation & Solid Waste Management Office',
   'Water Leak': 'Municipal Water Supply & Drainage Board',
+  Other: 'General Municipal Grievance Cell',
 };
 
 export function generateMockComplaint(
