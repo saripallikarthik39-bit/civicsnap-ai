@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { CivicReport } from '../types';
 
 declare global {
@@ -26,6 +26,10 @@ export const WorldMap: React.FC<Props> = ({
   const mapRef = useRef<any>(null);
   const markersRef = useRef<any[]>([]);
   const pickMarkerRef = useRef<any>(null);
+
+  const [query, setQuery] = useState('');
+  const [searching, setSearching] = useState(false);
+  const [searchMsg, setSearchMsg] = useState('');
 
   useEffect(() => {
     if (!containerRef.current || !window.L || mapRef.current) return;
@@ -128,35 +132,93 @@ export const WorldMap: React.FC<Props> = ({
     }
   }, [selectedLat, selectedLng]);
 
+  const handleSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = query.trim();
+    if (!q || !mapRef.current) return;
+
+    setSearching(true);
+    setSearchMsg('');
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`
+      );
+      const data = await res.json();
+      if (!Array.isArray(data) || data.length === 0) {
+        setSearchMsg('Location not found. Try adding the city name (e.g., MG Road, Vijayawada).');
+        return;
+      }
+
+      const lat = parseFloat(data[0].lat);
+      const lng = parseFloat(data[0].lon);
+      const displayName: string = data[0].display_name || q;
+
+      mapRef.current.setView([lat, lng], 16);
+      setSearchMsg(`Found: ${displayName.split(',').slice(0, 3).join(',')}`);
+      if (onSelectLocation) {
+        onSelectLocation(lat, lng, displayName.split(',').slice(0, 3).join(','));
+      }
+    } catch {
+      setSearchMsg('Search failed. Please try again.');
+    } finally {
+      setSearching(false);
+    }
+  };
+
   return (
-    <div className="relative rounded-xl overflow-hidden border border-stone-300 bg-white">
-      <div ref={containerRef} style={{ height, width: '100%' }} className="z-10" />
-      <div className="absolute top-3 right-3 z-20 flex gap-1.5">
+    <div className="space-y-2">
+      {/* Road / Street Search Bar */}
+      <form onSubmit={handleSearch} className="flex gap-2">
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search road, street, or city (e.g., MG Road, Vijayawada)..."
+          className="flex-1 rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+        />
         <button
-          type="button"
-          onClick={() => mapRef.current?.setView([16.5062, 80.648], 14)}
-          className="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-medium shadow-md cursor-pointer"
+          type="submit"
+          disabled={searching}
+          className="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 disabled:bg-stone-300 text-white text-xs font-semibold cursor-pointer transition"
         >
-          Street View
+          {searching ? 'Finding...' : 'Search'}
         </button>
-        <button
-          type="button"
-          onClick={() => mapRef.current?.setView([20, 0], 2)}
-          className="px-2.5 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-white text-[11px] font-medium shadow-md cursor-pointer"
-        >
-          World View
-        </button>
-      </div>
-      <div className="absolute bottom-2 left-2 z-20 flex items-center gap-3 bg-white/95 px-2.5 py-1 rounded-lg border border-stone-200 text-[10px] font-medium text-stone-700">
-        <span className="flex items-center gap-1">
-          <span className="w-2.5 h-2.5 rounded-full bg-red-600 inline-block" /> Critical
-        </span>
-        <span className="flex items-center gap-1">
-          <span className="w-2.5 h-2.5 rounded-full bg-amber-600 inline-block" /> Dispatched
-        </span>
-        <span className="flex items-center gap-1">
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block" /> Completed
-        </span>
+      </form>
+
+      {searchMsg && (
+        <p className="text-[11px] font-medium text-emerald-700">{searchMsg}</p>
+      )}
+
+      {/* Interactive Map */}
+      <div className="relative rounded-xl overflow-hidden border border-stone-300 bg-white">
+        <div ref={containerRef} style={{ height, width: '100%' }} className="z-10" />
+        <div className="absolute top-3 right-3 z-20 flex gap-1.5">
+          <button
+            type="button"
+            onClick={() => mapRef.current?.setView([16.5062, 80.648], 14)}
+            className="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-medium shadow-md cursor-pointer"
+          >
+            Street View
+          </button>
+          <button
+            type="button"
+            onClick={() => mapRef.current?.setView([20, 0], 2)}
+            className="px-2.5 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-white text-[11px] font-medium shadow-md cursor-pointer"
+          >
+            World View
+          </button>
+        </div>
+        <div className="absolute bottom-2 left-2 z-20 flex items-center gap-3 bg-white/95 px-2.5 py-1 rounded-lg border border-stone-200 text-[10px] font-medium text-stone-700">
+          <span className="flex items-center gap-1">
+            <span className="w-2.5 h-2.5 rounded-full bg-red-600 inline-block" /> Critical
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="w-2.5 h-2.5 rounded-full bg-amber-600 inline-block" /> Dispatched
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block" /> Completed
+          </span>
+        </div>
       </div>
     </div>
   );
