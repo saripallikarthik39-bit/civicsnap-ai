@@ -25,35 +25,24 @@ import {
 import {
   DEPARTMENT_MAP,
   generateMockComplaint,
-  SAMPLE_POTHOLE_URL,
 } from './data/mockData';
 import { IssueUploader } from './components/IssueUploader';
 import { AnalysisCard } from './components/AnalysisCard';
 import { WorldMap } from './components/WorldMap';
+import { LoginPage, RegisteredUser } from './components/LoginPage';
 
 type Panel = 'overview' | 'map' | 'report' | 'complaints' | 'dispatch' | 'settings';
 type StatusFilter = 'all' | 'pending' | 'completed';
 
-interface UserProfile {
-  name: string;
-  contact: string; // email or phone
-  role: 'Citizen' | 'Repair Officer';
-}
-
 const STORAGE_KEY = 'civicsnap_v2_reports';
 const USER_KEY = 'civicsnap_v2_user';
-const CATEGORIES: IssueCategory[] = ['Pothole', 'Streetlight', 'Garbage', 'Water Leak'];
+const CATEGORIES: IssueCategory[] = ['Pothole', 'Streetlight', 'Garbage', 'Water Leak', 'Other'];
 
 export default function App() {
-  const [user, setUser] = useState<UserProfile | null>(() => {
+  const [user, setUser] = useState<RegisteredUser | null>(() => {
     const saved = localStorage.getItem(USER_KEY);
     return saved ? JSON.parse(saved) : null;
   });
-
-  // Login form state
-  const [loginName, setLoginName] = useState('');
-  const [loginContact, setLoginContact] = useState('');
-  const [loginRole, setLoginRole] = useState<'Citizen' | 'Repair Officer'>('Citizen');
 
   // Navigation
   const [panel, setPanel] = useState<Panel>('overview');
@@ -91,22 +80,6 @@ export default function App() {
   const showToast = (msg: string) => {
     setToast(msg);
     setTimeout(() => setToast(null), 3500);
-  };
-
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!loginName.trim() || !loginContact.trim()) {
-      showToast('Please enter your name and email or phone number.');
-      return;
-    }
-    const profile: UserProfile = {
-      name: loginName.trim(),
-      contact: loginContact.trim(),
-      role: loginRole,
-    };
-    setUser(profile);
-    localStorage.setItem(USER_KEY, JSON.stringify(profile));
-    setPanel('overview');
   };
 
   const handleLogout = () => {
@@ -166,7 +139,7 @@ export default function App() {
       location,
       description,
       language
-    )}\n\nReporter: ${user?.name || 'Citizen'}\nContact (Email/Phone): ${user?.contact || 'N/A'}`;
+    )}\n\nReporter: ${user?.name || 'Citizen'}\nContact (${user?.contactType === 'phone' ? 'Phone' : 'Email'}): ${user?.contact || 'N/A'}`;
 
     const res: AnalysisResult = {
       category,
@@ -175,7 +148,7 @@ export default function App() {
       labels: isSample
         ? ['Asphalt (97%)', 'Road Damage (94%)', 'Pothole (91%)']
         : [`${category} (86%)`, 'Outdoor', 'Municipal Infrastructure'],
-      explanation: `Routed directly to ${department} with your contact details (${user?.contact}) attached.`,
+      explanation: `Routed directly to ${department} with your registered contact (${user?.contact}) attached.`,
       complaintLetter: letter,
       department,
       lowConfidenceWarning: false,
@@ -249,6 +222,19 @@ export default function App() {
     URL.revokeObjectURL(url);
   };
 
+  // Show LoginPage if not signed in
+  if (!user) {
+    return (
+      <LoginPage
+        onLogin={(profile) => {
+          setUser(profile);
+          localStorage.setItem(USER_KEY, JSON.stringify(profile));
+          setPanel('overview');
+        }}
+      />
+    );
+  }
+
   const sentCount = reports.length;
   const pendingCount = reports.filter((r) => r.status !== 'Completed').length;
   const completedCount = reports.filter((r) => r.status === 'Completed').length;
@@ -273,92 +259,6 @@ export default function App() {
       r.department.toLowerCase().includes(q);
     return matchStatus && matchSearch;
   });
-
-  // 1. Entry / Login Gate (Zero Blue)
-  if (!user) {
-    return (
-      <div className="min-h-screen bg-stone-950 flex items-center justify-center p-4">
-        <div className="bg-stone-900 border border-stone-800 rounded-2xl max-w-md w-full p-7 shadow-2xl space-y-6">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center">
-              <ShieldAlert className="w-6 h-6" />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold text-white tracking-tight">
-                CivicSnap AI
-              </h1>
-              <p className="text-xs text-stone-400">
-                Direct Municipal Recovery &amp; Dispatch Console
-              </p>
-            </div>
-          </div>
-
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label className="block text-xs font-medium text-stone-300 mb-1">
-                Full Name
-              </label>
-              <input
-                type="text"
-                required
-                value={loginName}
-                onChange={(e) => setLoginName(e.target.value)}
-                placeholder="Enter your name"
-                className="w-full rounded-lg border border-stone-700 bg-stone-950 text-white px-3 py-2.5 text-sm placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-emerald-600"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-stone-300 mb-1">
-                Email or Phone Number (Attached to Office Letters)
-              </label>
-              <input
-                type="text"
-                required
-                value={loginContact}
-                onChange={(e) => setLoginContact(e.target.value)}
-                placeholder="e.g., name@email.com or +91 98765 43210"
-                className="w-full rounded-lg border border-stone-700 bg-stone-950 text-white px-3 py-2.5 text-sm placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-emerald-600"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-stone-300 mb-1">
-                Access Role
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-                {(['Citizen', 'Repair Officer'] as const).map((role) => (
-                  <button
-                    key={role}
-                    type="button"
-                    onClick={() => setLoginRole(role)}
-                    className={`py-2 rounded-lg text-xs font-medium border cursor-pointer transition ${
-                      loginRole === role
-                        ? 'bg-emerald-700 border-emerald-600 text-white'
-                        : 'bg-stone-950 border-stone-700 text-stone-400 hover:border-stone-500'
-                    }`}
-                  >
-                    {role}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold cursor-pointer transition shadow-md"
-            >
-              Enter Operations Dashboard →
-            </button>
-          </form>
-
-          <p className="text-[11px] text-stone-500 text-center">
-            All new complaints route directly to the assigned municipal repair office with your contact details attached.
-          </p>
-        </div>
-      </div>
-    );
-  }
 
   const NAV_ITEMS: { id: Panel; label: string; icon: any; badge?: number }[] = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -490,13 +390,11 @@ export default function App() {
         {/* PANEL 2: WORLD MAP */}
         {panel === 'map' && (
           <div className="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm space-y-3">
-            <div className="flex items-center justify-between flex-wrap gap-2">
-              <div>
-                <h2 className="text-base font-bold text-stone-900">Live World &amp; Street Map</h2>
-                <p className="text-xs text-stone-500">
-                  Click any road or street to auto-detect its name and raise a complaint. Use the top-right buttons to switch between Street View and World View.
-                </p>
-              </div>
+            <div>
+              <h2 className="text-base font-bold text-stone-900">Live World &amp; Street Map</h2>
+              <p className="text-xs text-stone-500">
+                Click any road or street to auto-detect its name and raise a complaint. Use the top-right buttons to switch between Street View and World View.
+              </p>
             </div>
             <WorldMap
               reports={reports}
@@ -717,3 +615,48 @@ export default function App() {
                       )}
                     </div>
                   </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* PANEL 6: EXPORT & SETTINGS */}
+        {panel === 'settings' && (
+          <div className="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm space-y-4">
+            <h2 className="text-base font-bold text-stone-900">Export &amp; Data Management</h2>
+            <div className="flex gap-3 flex-wrap">
+              <button
+                type="button"
+                onClick={handleExportCSV}
+                className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+              >
+                <Download className="w-4 h-4" />
+                Export All Complaints (CSV)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setReports([]);
+                  localStorage.removeItem(STORAGE_KEY);
+                  showToast('All complaints cleared.');
+                }}
+                className="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+              >
+                <Trash2 className="w-4 h-4" />
+                Clear All Complaints
+              </button>
+            </div>
+          </div>
+        )}
+      </main>
+
+      {toast && (
+        <div className="fixed bottom-5 right-5 z-50 bg-stone-950 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}
