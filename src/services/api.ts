@@ -3,6 +3,7 @@ import {
   CivicReport,
   IssueCategory,
   Language,
+  ReportStatus,
   Severity,
 } from '../types';
 import { INITIAL_REPORTS, generateMockComplaint } from '../data/mockData';
@@ -146,6 +147,30 @@ export async function upvoteReport(reportId: string): Promise<CivicReport[]> {
       ? { ...r, upvotes: r.upvotes + 1, sourceLabel: 'Community-Supported' as const }
       : r
   );
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+  return updated;
+}
+
+export async function updateReportStatus(
+  reportId: string,
+  status: ReportStatus
+): Promise<CivicReport[]> {
+  const updated = loadMockReports().map((r) =>
+    r.id === reportId
+      ? {
+          ...r,
+          status,
+          sourceLabel:
+            status === 'Resolved' ? ('Resolved by Admin' as const) : r.sourceLabel,
+        }
+      : r
+  );
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+  return updated;
+}
+
+export async function deleteReport(reportId: string): Promise<CivicReport[]> {
+  const updated = loadMockReports().filter((r) => r.id !== reportId);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
   return updated;
 }
