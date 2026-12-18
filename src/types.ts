@@ -1,4 +1,4 @@
-export type IssueCategory = 'Pothole' | 'Streetlight' | 'Garbage' | 'Water Leak';
+export type IssueCategory = 'Pothole' | 'Streetlight' | 'Garbage' | 'Water Leak' | 'Other';
 export type Severity = 'Low' | 'Medium' | 'Critical';
 export type ReportStatus = 'Dispatched' | 'In Progress' | 'Completed';
 export type Language =
